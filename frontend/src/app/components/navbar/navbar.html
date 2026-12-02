@@ -1,0 +1,63 @@
+<header class="navbar">
+  <div class="nav-container">
+
+    <!-- Logo -->
+    <a class="brand" routerLink="/" aria-label="FoodExpress, accueil">
+      <img class="brand-logo" src="logo.svg" alt="">
+      <span class="brand-text">
+        <span class="brand-name">Food<span>Express</span></span>
+        <small>Livré chaud, livré vite</small>
+      </span>
+    </a>
+
+    <button class="burger" type="button" (click)="menuOuvert = !menuOuvert" aria-label="Menu">☰</button>
+
+    <!-- Liens selon le rôle de l'utilisateur -->
+    <nav class="nav-links" [class.open]="menuOuvert" (click)="menuOuvert = false">
+
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Restaurants</a>
+      <a routerLink="/mon-budget" routerLinkActive="active">💰 Mon budget</a>
+      <a routerLink="/anti-gaspi" routerLinkActive="active" class="gaspi-link">⏬ Anti-gaspi</a>
+      <a *ngIf="auth.isLoggedIn()" routerLink="/appels-offres" routerLinkActive="active">📢 Appels d'offres</a>
+
+      <!-- Visiteur -->
+      <ng-container *ngIf="!auth.isLoggedIn()">
+        <a routerLink="/login" routerLinkActive="active">Connexion</a>
+        <a routerLink="/register" class="nav-btn">Inscription</a>
+      </ng-container>
+
+      <!-- Client -->
+      <ng-container *ngIf="auth.role === 'client'">
+        <a routerLink="/panier" routerLinkActive="active">🛒 Panier</a>
+        <a routerLink="/mes-commandes" routerLinkActive="active">Mes commandes</a>
+      </ng-container>
+
+      <!-- Restaurateur -->
+      <ng-container *ngIf="auth.role === 'restaurateur'">
+        <a routerLink="/restaurateur" routerLinkActive="active">Tableau de bord</a>
+      </ng-container>
+
+      <!-- Administrateur -->
+      <ng-container *ngIf="auth.role === 'admin'">
+        <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Statistiques</a>
+        <a routerLink="/admin/utilisateurs" routerLinkActive="active">Utilisateurs</a>
+      </ng-container>
+
+      <!-- Gestion (restaurateur et admin) -->
+      <ng-container *ngIf="auth.role === 'restaurateur' || auth.role === 'admin'">
+        <a routerLink="/gestion/restaurants" routerLinkActive="active">Mes restaurants</a>
+        <a routerLink="/gestion/categories" routerLinkActive="active">Catégories</a>
+        <a routerLink="/gestion/plats" routerLinkActive="active">Plats</a>
+        <a routerLink="/gestion/commandes" routerLinkActive="active">Commandes</a>
+        <a routerLink="/gestion/encheres" routerLinkActive="active">Enchères</a>
+      </ng-container>
+
+      <!-- Utilisateur connecté -->
+      <ng-container *ngIf="auth.isLoggedIn()">
+        <a routerLink="/profil" routerLinkActive="active" class="user-link">👤 {{ auth.user?.prenom }}</a>
+        <button type="button" class="nav-btn" (click)="deconnexion()">Déconnexion</button>
+      </ng-container>
+    </nav>
+
+  </div>
+</header>

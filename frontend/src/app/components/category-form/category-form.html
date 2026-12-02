@@ -1,0 +1,43 @@
+<main class="page">
+  <a routerLink="/gestion/categories" class="btn btn-light btn-sm">← Retour aux catégories</a>
+
+  <div class="card form-card" style="margin-top: 20px">
+    <span class="subtitle">{{ id ? 'MODIFICATION' : 'NOUVELLE CATÉGORIE' }}</span>
+    <h1>{{ id ? 'Modifier la catégorie' : 'Ajouter une catégorie' }}</h1>
+
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #f="ngForm" (ngSubmit)="enregistrer(f.valid ?? false)" novalidate>
+      <div class="form-group">
+        <label for="restaurant">Restaurant <span>*</span></label>
+        <select id="restaurant" name="restaurant" [(ngModel)]="categorie.restaurant" #resto="ngModel" required
+                [class.input-error]="resto.invalid && (resto.touched || submitted)">
+          <option value="" disabled>Choisir un restaurant...</option>
+          <option *ngFor="let r of restaurants" [value]="r._id">{{ r.nom }}</option>
+        </select>
+        <small class="error-message" *ngIf="resto.invalid && (resto.touched || submitted)">Choisissez un restaurant.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="nom">Nom <span>*</span></label>
+        <input id="nom" name="nom" list="suggestions" [(ngModel)]="categorie.nom" #nom="ngModel" required
+               placeholder="Ex : Pizzas"
+               [class.input-error]="nom.invalid && (nom.touched || submitted)">
+        <datalist id="suggestions">
+          <option *ngFor="let s of suggestions" [value]="s"></option>
+        </datalist>
+        <small class="error-message" *ngIf="nom.invalid && (nom.touched || submitted)">Le nom est obligatoire.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" [(ngModel)]="categorie.description"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/gestion/categories" class="btn btn-light">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ id ? 'Enregistrer les modifications' : 'Ajouter' }}</button>
+      </div>
+    </form>
+  </div>
+</main>

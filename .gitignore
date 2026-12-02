@@ -1,0 +1,15 @@
+mongo-data/
+node_modules/
+
+# Environment variables (secrets) - see backend/.env.example
+.env
+.env.*
+!.env.example
+
+# Local presentation files
+.preview-deck/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

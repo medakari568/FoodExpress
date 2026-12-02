@@ -1,0 +1,42 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 1 · COMPTES UTILISATEURS</span>
+      <h1>Utilisateurs</h1>
+    </div>
+    <a routerLink="/admin/utilisateurs/ajouter" class="btn btn-primary">+ Ajouter un utilisateur</a>
+  </div>
+
+  <div class="filters">
+    <input type="text" placeholder="Rechercher par nom, prénom ou email..." [(ngModel)]="recherche" (input)="chargerUsers()">
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Rôle</th><th>État</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of users">
+          <td><strong>{{ u.prenom }} {{ u.nom }}</strong></td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.telephone }}</td>
+          <td><span class="badge badge-purple">{{ u.role }}</span></td>
+          <td>
+            <span class="badge" [ngClass]="u.isActive ? 'badge-green' : 'badge-red'">{{ u.isActive ? 'Actif' : 'Désactivé' }}</span>
+          </td>
+          <td>
+            <div class="actions" *ngIf="u._id !== auth.user?._id">
+              <button type="button" class="btn btn-light btn-sm" (click)="basculerActif(u)">
+                {{ u.isActive ? 'Désactiver' : 'Activer' }}
+              </button>
+              <a [routerLink]="['/admin/utilisateurs/modifier', u._id]" class="btn btn-light btn-sm">✎ Modifier</a>
+              <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(u)">Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="users.length === 0">Aucun utilisateur trouvé.</div>
+  </div>
+</main>

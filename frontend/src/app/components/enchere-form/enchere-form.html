@@ -1,0 +1,64 @@
+<main class="page">
+  <a routerLink="/gestion/encheres" class="btn btn-light btn-sm">← Retour aux enchères</a>
+
+  <div class="card form-card" style="margin-top: 20px">
+    <span class="subtitle">{{ id ? 'MODIFICATION' : 'NOUVELLE ENCHÈRE ANTI-GASPI' }}</span>
+    <h1>{{ id ? "Modifier l'enchère" : 'Mettre un invendu aux enchères' }}</h1>
+
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #f="ngForm" (ngSubmit)="enregistrer(f.valid ?? false)" novalidate>
+      <div class="form-group">
+        <label for="plat">Plat invendu <span>*</span></label>
+        <select id="plat" name="plat" [(ngModel)]="enchere.plat" #plat="ngModel" required (change)="choisirPlat()"
+                [class.input-error]="plat.invalid && (plat.touched || submitted)">
+          <option value="" disabled>Choisir un plat...</option>
+          <option *ngFor="let p of plats" [value]="p._id">{{ p.nom }} — {{ p.restaurant?.nom }} ({{ p.prix }} DT)</option>
+        </select>
+        <small class="error-message" *ngIf="plat.invalid && (plat.touched || submitted)">Choisissez un plat.</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="depart">Prix de départ (DT) <span>*</span></label>
+          <input type="number" id="depart" name="prixDepart" [(ngModel)]="enchere.prixDepart" #dep="ngModel" required min="1"
+                 [class.input-error]="dep.invalid && (dep.touched || submitted)">
+        </div>
+        <div class="form-group">
+          <label for="plancher">Prix plancher (DT) <span>*</span></label>
+          <input type="number" id="plancher" name="prixPlancher" [(ngModel)]="enchere.prixPlancher" #pl="ngModel" required min="0.5"
+                 [class.input-error]="pl.invalid && (pl.touched || submitted)">
+          <small style="color: #85818f">Le prix ne descendra jamais en dessous.</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="baisse">Baisse à chaque palier (DT) <span>*</span></label>
+          <input type="number" id="baisse" name="baisse" [(ngModel)]="enchere.baisse" #b="ngModel" required min="0.1" step="0.5"
+                 [class.input-error]="b.invalid && (b.touched || submitted)">
+        </div>
+        <div class="form-group">
+          <label for="intervalle">Un palier toutes les (minutes) <span>*</span></label>
+          <input type="number" id="intervalle" name="intervalleMinutes" [(ngModel)]="enchere.intervalleMinutes" #i="ngModel" required min="1"
+                 [class.input-error]="i.invalid && (i.touched || submitted)">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="quantite">Portions disponibles <span>*</span></label>
+        <input type="number" id="quantite" name="quantite" [(ngModel)]="enchere.quantite" #q="ngModel" required min="0"
+               [class.input-error]="q.invalid && (q.touched || submitted)">
+      </div>
+
+      <div class="alert alert-success" *ngIf="dureeMinutes > 0">
+        📉 Le prix passera de {{ enchere.prixDepart }} DT à {{ enchere.prixPlancher }} DT en {{ dureeMinutes }} minutes.
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/gestion/encheres" class="btn btn-light">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ id ? 'Enregistrer' : "Lancer l'enchère" }}</button>
+      </div>
+    </form>
+  </div>
+</main>

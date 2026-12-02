@@ -1,0 +1,68 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 5 · SUIVI EN DIRECT</span>
+      <h1>Mes commandes</h1>
+      <p>
+        <span class="live"></span> Mise à jour automatique
+        <span *ngIf="derniereMaj"> · dernière vérification à {{ derniereMaj | date:'HH:mm:ss' }}</span>
+      </p>
+    </div>
+    <button type="button" class="btn btn-light" (click)="chargerCommandes()">↻ Actualiser</button>
+  </div>
+
+  <!-- Impact personnel anti-gaspi -->
+  <div class="mon-impact" *ngIf="impact">
+    <span class="icone">🌱</span>
+    <div *ngIf="impact.repasSauves > 0">
+      <strong>Votre impact anti-gaspi :</strong>
+      {{ impact.repasSauves }} repas sauvé(s), soit {{ impact.kgSauves | number:'1.0-1' }} kg de nourriture non jetée,
+      et <strong>{{ impact.economies | number:'1.0-2' }} DT économisés</strong>.
+    </div>
+    <div *ngIf="impact.repasSauves === 0">
+      Vous n'avez pas encore sauvé de repas. <a routerLink="/anti-gaspi">Découvrez les enchères anti-gaspi →</a>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">Chargement...</div>
+
+  <div class="empty-state" *ngIf="!loading && commandes.length === 0">
+    <h3>Aucune commande pour le moment</h3>
+    <a routerLink="/" class="btn btn-primary">Commander maintenant</a>
+  </div>
+
+  <div class="card commande" *ngFor="let c of commandes" [class.terminee]="!enCours(c)">
+    <div class="page-header" style="margin-bottom: 10px">
+      <div>
+        <h3 style="margin: 0">
+          {{ c.restaurant?.nom }}
+          <span class="badge" style="margin-left: 6px" *ngIf="c.source && c.source !== 'menu'"
+                [ngClass]="c.source === 'enchere' ? 'badge-green' : 'badge-blue'">{{ sources[c.source] }}</span>
+        </h3>
+        <p>Commandée le {{ c.createdAt | date:'dd/MM/yyyy à HH:mm' }} · livraison : {{ c.adresseLivraison }}</p>
+      </div>
+      <span class="badge statut-{{ c.statut }}" style="font-size: 13px">{{ statuts[c.statut] }}</span>
+    </div>
+
+    <!-- Frise de suivi -->
+    <div class="frise" *ngIf="c.statut !== 'annulee'">
+      <div class="etape" *ngFor="let e of etapes; let i = index"
+           [class.faite]="i < indexEtape(c)"
+           [class.actuelle]="i === indexEtape(c)">
+        <span class="rond">{{ i < indexEtape(c) ? '✓' : e.icone }}</span>
+        <small>{{ e.libelle }}</small>
+      </div>
+    </div>
+    <p class="annulee" *ngIf="c.statut === 'annulee'">✖ Cette commande a été annulée.</p>
+
+    <ul>
+      <li *ngFor="let a of c.articles">{{ a.quantite }} × {{ a.nom }} ({{ a.prixUnitaire }} DT)</li>
+    </ul>
+    <p *ngIf="c.remarque">📝 {{ c.remarque }}</p>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
+      <span>Sous-total {{ c.sousTotal }} DT + livraison {{ c.fraisLivraison }} DT = <span class="price">{{ c.total }} DT</span></span>
+      <button *ngIf="c.statut === 'en_attente'" type="button" class="btn btn-danger btn-sm" (click)="annuler(c)">Annuler</button>
+    </div>
+  </div>
+</main>

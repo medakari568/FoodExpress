@@ -1,0 +1,67 @@
+<main class="page">
+
+  <a routerLink="/" class="btn btn-light btn-sm">← Retour aux restaurants</a>
+
+  <!-- En-tête du restaurant -->
+  <div class="card" style="margin: 20px 0" *ngIf="restaurant">
+    <span class="badge badge-orange">{{ restaurant.typeCuisine }}</span>
+    <span class="badge" style="margin-left: 6px" [ngClass]="restaurant.isOpen ? 'badge-green' : 'badge-red'">
+      {{ restaurant.isOpen ? 'Ouvert' : 'Fermé' }}
+    </span>
+    <h1>{{ restaurant.nom }}</h1>
+    <p>{{ restaurant.description }}</p>
+    <p>📍 {{ restaurant.adresse }} · 🕒 {{ restaurant.horaires }} · 🚚 Livraison {{ restaurant.fraisLivraison }} DT</p>
+  </div>
+
+  <div class="alert alert-success" *ngIf="message">
+    {{ message }} <a routerLink="/panier">Voir le panier →</a>
+  </div>
+  <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+  <!-- Filtre par catégorie -->
+  <div class="filters">
+    <strong>Catégories :</strong>
+    <button type="button" class="btn btn-sm" [ngClass]="categorieChoisie === '' ? 'btn-primary' : 'btn-light'" (click)="categorieChoisie = ''">
+      Tout le menu
+    </button>
+    <button
+      type="button"
+      class="btn btn-sm"
+      *ngFor="let c of categories"
+      [ngClass]="categorieChoisie === c._id ? 'btn-primary' : 'btn-light'"
+      (click)="categorieChoisie = c._id!">
+      {{ c.nom }}
+    </button>
+  </div>
+
+  <!-- Plats -->
+  <div class="grid" *ngIf="platsAffiches.length > 0">
+    <article class="item-card" *ngFor="let p of platsAffiches">
+      <img [src]="p.image" [alt]="p.nom">
+      <div class="item-body">
+        <span class="badge">{{ p.categorie?.nom }}</span>
+        <h3 style="margin-top: 8px">{{ p.nom }}</h3>
+        <p>{{ p.description }}</p>
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span class="price">{{ p.prix | number:'1.0-2' }} DT</span>
+
+          <span class="badge badge-red" *ngIf="!p.disponible">Indisponible</span>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            *ngIf="p.disponible && auth.role !== 'restaurateur' && auth.role !== 'admin'"
+            [disabled]="!restaurant?.isOpen"
+            (click)="ajouterAuPanier(p)">
+            + Ajouter
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="empty-state" *ngIf="platsAffiches.length === 0">
+    Aucun plat dans cette catégorie pour le moment.
+  </div>
+
+</main>

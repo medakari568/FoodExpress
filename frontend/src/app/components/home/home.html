@@ -1,0 +1,108 @@
+<!-- BANNIÈRE -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-badge">🍕 LIVRAISON DE REPAS EN LIGNE</span>
+    <h1>Vos plats préférés,<br><span>livrés chez vous.</span></h1>
+    <p>Découvrez les restaurants de votre ville, composez votre panier et suivez votre commande en direct.</p>
+
+    <div class="search-box">
+      <span>⌕</span>
+      <input
+        type="text"
+        placeholder="Rechercher un restaurant..."
+        [(ngModel)]="recherche"
+        (input)="filtrerRestaurants()">
+    </div>
+  </div>
+</section>
+
+<main class="page">
+
+  <!-- LES DEUX INNOVATIONS DE FOODEXPRESS -->
+  <div class="innovations">
+    <a routerLink="/mon-budget" class="innovation budget">
+      <span class="icone">💰</span>
+      <div>
+        <strong>Mon budget</strong>
+        <p>Indiquez combien vous voulez dépenser : on vous compose un repas complet, livraison comprise.</p>
+      </div>
+    </a>
+    <a routerLink="/anti-gaspi" class="innovation gaspi">
+      <span class="icone">⏬</span>
+      <div>
+        <strong>Enchères anti-gaspi</strong>
+        <p>Les invendus voient leur prix baisser toutes les minutes. Le premier qui clique l'emporte !</p>
+      </div>
+    </a>
+    <a routerLink="/appels-offres" class="innovation offres">
+      <span class="icone">📢</span>
+      <div>
+        <strong>Appel d'offres inversé</strong>
+        <p>Décrivez votre repas et votre budget : ce sont les restaurants qui vous font une offre.</p>
+      </div>
+    </a>
+  </div>
+
+  <!-- COMPTEUR D'IMPACT ANTI-GASPI -->
+  <div class="impact" *ngIf="impact">
+    <span class="impact-titre">🌍 Grâce à la communauté FoodExpress</span>
+    <div class="impact-chiffres">
+      <div><strong>{{ impact.repasSauves }}</strong><small>repas sauvés du gaspillage</small></div>
+      <div><strong>{{ impact.kgSauves | number:'1.0-1' }} kg</strong><small>de nourriture non jetée</small></div>
+      <div><strong>{{ impact.economies | number:'1.0-2' }} DT</strong><small>économisés par les clients</small></div>
+    </div>
+  </div>
+
+  <!-- CATÉGORIES DE CUISINE -->
+  <h2 class="section-title">Explorer par cuisine</h2>
+  <div class="cuisines">
+    <button type="button" class="cuisine" [class.selected]="typeCuisine === ''" (click)="choisirCuisine('')">Toutes</button>
+    <button
+      type="button"
+      class="cuisine"
+      *ngFor="let type of typesCuisine"
+      [class.selected]="typeCuisine === type"
+      (click)="choisirCuisine(type)">
+      {{ type }}
+    </button>
+  </div>
+
+  <!-- FILTRES -->
+  <div class="page-header">
+    <div>
+      <span class="subtitle">NOS PARTENAIRES</span>
+      <h1>Restaurants disponibles</h1>
+    </div>
+    <label class="checkbox-filter">
+      <input type="checkbox" [(ngModel)]="ouvertsSeulement" (change)="filtrerRestaurants()">
+      Ouverts maintenant
+    </label>
+  </div>
+
+  <div class="loading" *ngIf="loading">Chargement des restaurants...</div>
+
+  <!-- LISTE DES RESTAURANTS -->
+  <div class="grid" *ngIf="!loading && restaurantsFiltres.length > 0">
+    <article class="item-card" *ngFor="let r of restaurantsFiltres">
+      <img [src]="r.image" [alt]="r.nom">
+      <div class="item-body">
+        <div class="card-top">
+          <span class="badge badge-orange">{{ r.typeCuisine }}</span>
+          <span class="badge" [ngClass]="r.isOpen ? 'badge-green' : 'badge-red'">
+            {{ r.isOpen ? 'Ouvert' : 'Fermé' }}
+          </span>
+        </div>
+        <h3>{{ r.nom }}</h3>
+        <p>{{ r.description }}</p>
+        <p class="infos">📍 {{ r.adresse }}<br>🕒 {{ r.horaires }}<br>🚚 Livraison : {{ r.fraisLivraison }} DT</p>
+        <a class="btn btn-primary full" [routerLink]="['/restaurant', r._id]">Voir le menu →</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && restaurantsFiltres.length === 0">
+    <h3>Aucun restaurant trouvé</h3>
+    <p>Essayez un autre nom ou un autre type de cuisine.</p>
+  </div>
+
+</main>

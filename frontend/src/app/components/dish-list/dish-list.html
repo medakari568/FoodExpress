@@ -1,0 +1,47 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 3 · MENUS</span>
+      <h1>Plats</h1>
+    </div>
+    <a routerLink="/gestion/plats/ajouter" class="btn btn-primary">+ Ajouter un plat</a>
+  </div>
+
+  <div class="filters">
+    <input type="text" placeholder="Rechercher un plat..." [(ngModel)]="recherche" (input)="chargerPlats()">
+    <select [(ngModel)]="restaurantChoisi" (change)="chargerPlats()">
+      <option value="">Tous mes restaurants</option>
+      <option *ngFor="let r of restaurants" [value]="r._id">{{ r.nom }}</option>
+    </select>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Image</th><th>Nom</th><th>Catégorie</th><th>Restaurant</th><th>Prix</th><th>Disponibilité</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of plats">
+          <td><img [src]="p.image" [alt]="p.nom"></td>
+          <td><strong>{{ p.nom }}</strong></td>
+          <td>{{ p.categorie?.nom }}</td>
+          <td>{{ p.restaurant?.nom }}</td>
+          <td><strong>{{ p.prix | number:'1.0-2' }} DT</strong></td>
+          <td>
+            <button type="button" class="badge" style="border: none; cursor: pointer"
+                    [ngClass]="p.disponible ? 'badge-green' : 'badge-red'" (click)="basculerDisponibilite(p)" title="Cliquer pour changer">
+              {{ p.disponible ? 'Disponible' : 'Indisponible' }}
+            </button>
+          </td>
+          <td>
+            <div class="actions">
+              <a [routerLink]="['/gestion/plats/modifier', p._id]" class="btn btn-light btn-sm">✎ Modifier</a>
+              <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(p)">Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="plats.length === 0">Aucun plat trouvé.</div>
+  </div>
+</main>

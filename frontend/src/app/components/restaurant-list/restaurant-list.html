@@ -1,0 +1,47 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 2 · RESTAURANTS</span>
+      <h1>{{ auth.role === 'admin' ? 'Tous les restaurants' : 'Mes restaurants' }}</h1>
+    </div>
+    <a routerLink="/gestion/restaurants/ajouter" class="btn btn-primary">+ Ajouter un restaurant</a>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Image</th><th>Nom</th><th>Cuisine</th><th>Livraison</th><th>Ouverture</th>
+          <th *ngIf="auth.role === 'admin'">Propriétaire</th><th>Statut</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of restaurants">
+          <td><img [src]="r.image" [alt]="r.nom"></td>
+          <td><strong>{{ r.nom }}</strong><br><small>{{ r.adresse }}</small></td>
+          <td>{{ r.typeCuisine }}</td>
+          <td>{{ r.fraisLivraison }} DT</td>
+          <td>
+            <button type="button" class="badge" style="border: none; cursor: pointer"
+                    [ngClass]="r.isOpen ? 'badge-green' : 'badge-red'" (click)="basculerOuverture(r)" title="Cliquer pour changer">
+              {{ r.isOpen ? 'Ouvert' : 'Fermé' }}
+            </button>
+          </td>
+          <td *ngIf="auth.role === 'admin'">{{ r.owner?.prenom }} {{ r.owner?.nom }}</td>
+          <td><span class="badge" [ngClass]="r.statut === 'valide' ? 'badge-green' : 'badge-red'">{{ r.statut }}</span></td>
+          <td>
+            <div class="actions">
+              <a [routerLink]="['/restaurant', r._id]" class="btn btn-light btn-sm">Voir</a>
+              <a [routerLink]="['/gestion/restaurants/modifier', r._id]" class="btn btn-light btn-sm">✎ Modifier</a>
+              <button *ngIf="auth.role === 'admin'" type="button" class="btn btn-light btn-sm" (click)="basculerStatut(r)">
+                {{ r.statut === 'valide' ? 'Suspendre' : 'Valider' }}
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(r)">Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="restaurants.length === 0">Aucun restaurant. Commencez par en ajouter un.</div>
+  </div>
+</main>

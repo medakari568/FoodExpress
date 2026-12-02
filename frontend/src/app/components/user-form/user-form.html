@@ -1,0 +1,72 @@
+<main class="page">
+  <a routerLink="/admin/utilisateurs" class="btn btn-light btn-sm">← Retour aux utilisateurs</a>
+
+  <div class="card form-card" style="margin-top: 20px">
+    <span class="subtitle">{{ id ? 'MODIFICATION' : 'NOUVEAU COMPTE' }}</span>
+    <h1>{{ id ? 'Modifier un utilisateur' : 'Ajouter un utilisateur' }}</h1>
+
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #f="ngForm" (ngSubmit)="enregistrer(f.valid ?? false)" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nom">Nom <span>*</span></label>
+          <input id="nom" name="nom" [(ngModel)]="user.nom" #nom="ngModel" required
+                 [class.input-error]="nom.invalid && (nom.touched || submitted)">
+          <small class="error-message" *ngIf="nom.invalid && (nom.touched || submitted)">Le nom est obligatoire.</small>
+        </div>
+        <div class="form-group">
+          <label for="prenom">Prénom <span>*</span></label>
+          <input id="prenom" name="prenom" [(ngModel)]="user.prenom" #prenom="ngModel" required
+                 [class.input-error]="prenom.invalid && (prenom.touched || submitted)">
+          <small class="error-message" *ngIf="prenom.invalid && (prenom.touched || submitted)">Le prénom est obligatoire.</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Email <span>*</span></label>
+          <input type="email" id="email" name="email" [(ngModel)]="user.email" #email="ngModel" required email
+                 [class.input-error]="email.invalid && (email.touched || submitted)">
+          <small class="error-message" *ngIf="email.invalid && (email.touched || submitted)">Email invalide.</small>
+        </div>
+        <div class="form-group">
+          <label for="telephone">Téléphone <span>*</span></label>
+          <input id="telephone" name="telephone" [(ngModel)]="user.telephone" #tel="ngModel" required
+                 [class.input-error]="tel.invalid && (tel.touched || submitted)">
+          <small class="error-message" *ngIf="tel.invalid && (tel.touched || submitted)">Le téléphone est obligatoire.</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="role">Rôle <span>*</span></label>
+          <select id="role" name="role" [(ngModel)]="user.role" required>
+            <option value="client">Client</option>
+            <option value="restaurateur">Restaurateur</option>
+            <option value="admin">Administrateur</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="password">Mot de passe <span *ngIf="!id">*</span></label>
+          <input type="password" id="password" name="password" [(ngModel)]="user.password" #pwd="ngModel"
+                 [required]="!id" minlength="6"
+                 [placeholder]="id ? 'Laisser vide pour ne pas changer' : ''"
+                 [class.input-error]="pwd.invalid && (pwd.touched || submitted)">
+          <small class="error-message" *ngIf="pwd.invalid && (pwd.touched || submitted)">6 caractères minimum.</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox">
+          <input type="checkbox" name="isActive" [(ngModel)]="user.isActive"> Compte actif
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/admin/utilisateurs" class="btn btn-light">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ id ? 'Enregistrer les modifications' : 'Ajouter' }}</button>
+      </div>
+    </form>
+  </div>
+</main>

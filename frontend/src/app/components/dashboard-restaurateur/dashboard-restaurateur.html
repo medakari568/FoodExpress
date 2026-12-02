@@ -1,0 +1,34 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 6 · ESPACE RESTAURATEUR</span>
+      <h1>Tableau de bord</h1>
+      <p>Vue d'ensemble de l'activité de vos restaurants.</p>
+    </div>
+    <a routerLink="/gestion/commandes" class="btn btn-primary">Traiter les commandes →</a>
+  </div>
+
+  <ng-container *ngIf="stats">
+    <div class="stats-grid">
+      <div class="stat-card"><small>Restaurants</small><strong>{{ stats.nombreRestaurants }}</strong></div>
+      <div class="stat-card"><small>Total commandes</small><strong>{{ stats.totalCommandes }}</strong></div>
+      <div class="stat-card"><small>En attente</small><strong>{{ stats.enAttente }}</strong></div>
+      <div class="stat-card"><small>Acceptées</small><strong>{{ stats.acceptees }}</strong></div>
+      <div class="stat-card"><small>Chiffre d'affaires (livrées)</small><strong>{{ stats.chiffreAffaires | number:'1.0-2' }} DT</strong></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0">Plats les plus commandés</h2>
+      <p *ngIf="stats.platsPopulaires.length === 0">Aucune commande pour le moment.</p>
+      <ol>
+        <li *ngFor="let p of stats.platsPopulaires">{{ p.nom }} — <strong>{{ p.quantite }}</strong> vendu(s)</li>
+      </ol>
+    </div>
+  </ng-container>
+
+  <div class="actions" style="margin-top: 25px">
+    <a routerLink="/gestion/restaurants" class="btn btn-light">Mes restaurants</a>
+    <a routerLink="/gestion/categories" class="btn btn-light">Catégories</a>
+    <a routerLink="/gestion/plats" class="btn btn-light">Gérer mon menu</a>
+  </div>
+</main>

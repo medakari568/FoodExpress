@@ -1,0 +1,39 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 3 · MENUS</span>
+      <h1>Catégories de plats</h1>
+    </div>
+    <a routerLink="/gestion/categories/ajouter" class="btn btn-primary">+ Ajouter une catégorie</a>
+  </div>
+
+  <div class="filters">
+    <label>Restaurant :</label>
+    <select [(ngModel)]="restaurantChoisi" (change)="chargerCategories()">
+      <option value="">Tous mes restaurants</option>
+      <option *ngFor="let r of restaurants" [value]="r._id">{{ r.nom }}</option>
+    </select>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Nom</th><th>Description</th><th>Restaurant</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of categories">
+          <td><strong>{{ c.nom }}</strong></td>
+          <td>{{ c.description }}</td>
+          <td>{{ c.restaurant?.nom }}</td>
+          <td>
+            <div class="actions">
+              <a [routerLink]="['/gestion/categories/modifier', c._id]" class="btn btn-light btn-sm">✎ Modifier</a>
+              <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(c)">Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="categories.length === 0">Aucune catégorie.</div>
+  </div>
+</main>

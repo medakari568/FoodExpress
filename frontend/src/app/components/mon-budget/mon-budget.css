@@ -1,0 +1,239 @@
+.hero-budget {
+  padding: 45px 0;
+  background: linear-gradient(120deg, #713f12, #ca8a04 60%, #facc15);
+  color: #fff;
+}
+
+.tag {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 7px 14px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.hero-budget h1 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.25;
+}
+
+.hero-budget h1 span {
+  color: #fef9c3;
+}
+
+.hero-budget p {
+  max-width: 680px;
+  color: #fefce8;
+  line-height: 1.7;
+}
+
+/* Formulaire */
+.recherche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fff;
+  color: #45414f;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.recherche label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.recherche input,
+.recherche select {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #e7e3dc;
+  border-radius: 9px;
+  background: #fbfaf7;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.recherche input[name="budget"] {
+  width: 110px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.recherche input[name="personnes"] {
+  width: 90px;
+}
+
+.champ {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.champ b {
+  color: #ca8a04;
+}
+
+.recherche .btn {
+  height: 44px;
+}
+
+.rapides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rapides button {
+  padding: 6px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 20px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rapides button.actif,
+.rapides button:hover {
+  background: #fff;
+  color: #a16207;
+}
+
+/* Propositions */
+.combo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.combo.meilleur {
+  border: 2px solid #facc15;
+}
+
+.ruban {
+  position: absolute;
+  top: -12px;
+  right: 16px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #facc15;
+  color: #713f12;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.combo-tete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.combo-tete img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.combo-tete div {
+  display: flex;
+  flex-direction: column;
+}
+
+.combo-tete small {
+  color: #85818f;
+}
+
+.plats {
+  flex: 1;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.plats li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #eeeae3;
+  font-size: 14px;
+}
+
+.plats li img {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.plats li span {
+  flex: 1;
+}
+
+.plats li.livraison {
+  color: #85818f;
+  border-bottom: none;
+}
+
+.jauge {
+  height: 8px;
+  border-radius: 10px;
+  background: #fef9c3;
+  overflow: hidden;
+}
+
+.jauge div {
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #ca8a04);
+}
+
+.totaux {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 10px 0 14px;
+}
+
+.reste {
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reste.pile {
+  color: #a16207;
+}
+
+.full {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .recherche {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recherche input[name="budget"],
+  .recherche input[name="personnes"] {
+    width: 100%;
+  }
+}

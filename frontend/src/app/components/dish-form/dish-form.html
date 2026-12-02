@@ -1,0 +1,75 @@
+<main class="page">
+  <a routerLink="/gestion/plats" class="btn btn-light btn-sm">← Retour aux plats</a>
+
+  <div class="card form-card" style="margin-top: 20px">
+    <span class="subtitle">{{ id ? 'MODIFICATION' : 'NOUVEAU PLAT' }}</span>
+    <h1>{{ id ? 'Modifier le plat' : 'Ajouter un plat' }}</h1>
+
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #f="ngForm" (ngSubmit)="enregistrer(f.valid ?? false)" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="restaurant">Restaurant <span>*</span></label>
+          <select id="restaurant" name="restaurant" [(ngModel)]="plat.restaurant" #resto="ngModel" required
+                  (change)="chargerCategories()"
+                  [class.input-error]="resto.invalid && (resto.touched || submitted)">
+            <option value="" disabled>Choisir un restaurant...</option>
+            <option *ngFor="let r of restaurants" [value]="r._id">{{ r.nom }}</option>
+          </select>
+          <small class="error-message" *ngIf="resto.invalid && (resto.touched || submitted)">Choisissez un restaurant.</small>
+        </div>
+        <div class="form-group">
+          <label for="categorie">Catégorie <span>*</span></label>
+          <select id="categorie" name="categorie" [(ngModel)]="plat.categorie" #cat="ngModel" required
+                  [class.input-error]="cat.invalid && (cat.touched || submitted)">
+            <option value="" disabled>Choisir une catégorie...</option>
+            <option *ngFor="let c of categories" [value]="c._id">{{ c.nom }}</option>
+          </select>
+          <small class="error-message" *ngIf="cat.invalid && (cat.touched || submitted)">
+            Choisissez une catégorie (créez-la d'abord dans « Catégories » si besoin).
+          </small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="nom">Nom du plat <span>*</span></label>
+        <input id="nom" name="nom" [(ngModel)]="plat.nom" #nom="ngModel" required minlength="2"
+               placeholder="Ex : Pizza Margherita"
+               [class.input-error]="nom.invalid && (nom.touched || submitted)">
+        <small class="error-message" *ngIf="nom.invalid && (nom.touched || submitted)">Le nom est obligatoire (2 caractères minimum).</small>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description <span>*</span></label>
+        <textarea id="description" name="description" rows="3" [(ngModel)]="plat.description" #desc="ngModel" required
+                  [class.input-error]="desc.invalid && (desc.touched || submitted)"></textarea>
+        <small class="error-message" *ngIf="desc.invalid && (desc.touched || submitted)">La description est obligatoire.</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="prix">Prix (DT) <span>*</span></label>
+          <input type="number" id="prix" name="prix" [(ngModel)]="plat.prix" #prix="ngModel" required min="0.01" step="0.5"
+                 [class.input-error]="prix.invalid && (prix.touched || submitted)">
+          <small class="error-message" *ngIf="prix.invalid && (prix.touched || submitted)">Le prix doit être supérieur à 0 DT.</small>
+        </div>
+        <div class="form-group">
+          <label for="image">URL de l'image</label>
+          <input type="url" id="image" name="image" [(ngModel)]="plat.image" placeholder="https://exemple.com/plat.jpg">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox">
+          <input type="checkbox" name="disponible" [(ngModel)]="plat.disponible"> Plat disponible
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/gestion/plats" class="btn btn-light">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ id ? 'Enregistrer les modifications' : 'Ajouter' }}</button>
+      </div>
+    </form>
+  </div>
+</main>

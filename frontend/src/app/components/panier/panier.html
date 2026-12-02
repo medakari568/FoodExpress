@@ -1,0 +1,82 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 4</span>
+      <h1>Mon panier</h1>
+      <p *ngIf="panier?.restaurant">Restaurant : <strong>{{ panier?.restaurant?.nom }}</strong></p>
+    </div>
+    <button *ngIf="panier?.articles?.length" type="button" class="btn btn-danger" (click)="vider()">Vider le panier</button>
+  </div>
+
+  <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+  <div class="empty-state" *ngIf="panier && panier.articles.length === 0">
+    <h3>Votre panier est vide</h3>
+    <a routerLink="/" class="btn btn-primary">Découvrir les restaurants</a>
+  </div>
+
+  <ng-container *ngIf="panier && panier.articles.length > 0">
+
+    <!-- Articles -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of panier.articles">
+            <td><strong>{{ a.plat.nom }}</strong></td>
+            <td>
+              <div class="actions" style="align-items: center">
+                <button type="button" class="btn btn-light btn-sm" (click)="changerQuantite(a, -1)">−</button>
+                <strong>{{ a.quantite }}</strong>
+                <button type="button" class="btn btn-light btn-sm" (click)="changerQuantite(a, 1)">+</button>
+              </div>
+            </td>
+            <td>{{ a.plat.prix | number:'1.0-2' }} DT</td>
+            <td><strong>{{ a.plat.prix * a.quantite | number:'1.0-2' }} DT</strong></td>
+            <td><button type="button" class="btn btn-danger btn-sm" (click)="supprimer(a)">Retirer</button></td>
+          </tr>
+          <tr><td colspan="3">Sous-total</td><td colspan="2"><strong>{{ panier.sousTotal | number:'1.0-2' }} DT</strong></td></tr>
+          <tr><td colspan="3">Livraison</td><td colspan="2">{{ panier.fraisLivraison | number:'1.0-2' }} DT</td></tr>
+          <tr><td colspan="3"><strong>Total à payer</strong></td><td colspan="2"><span class="price">{{ panier.total | number:'1.0-2' }} DT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Confirmation de la commande -->
+    <div class="card form-card" style="margin-top: 25px">
+      <h2 style="margin-top: 0">Confirmer la commande</h2>
+
+      <form #f="ngForm" (ngSubmit)="commander(f.valid ?? false)" novalidate>
+        <div class="form-group">
+          <label for="adresse">Adresse de livraison <span>*</span></label>
+          <input id="adresse" name="adresse" [(ngModel)]="commande.adresseLivraison" #adr="ngModel" required minlength="5"
+                 placeholder="Ex : Avenue Habib Bourguiba, Bizerte"
+                 [class.input-error]="adr.invalid && (adr.touched || submitted)">
+          <small class="error-message" *ngIf="adr.invalid && (adr.touched || submitted)">L'adresse est obligatoire (5 caractères minimum).</small>
+        </div>
+
+        <div class="form-group">
+          <label for="remarque">Remarque (facultatif)</label>
+          <textarea id="remarque" name="remarque" rows="2" [(ngModel)]="commande.remarque" placeholder="Ex : sans oignons"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="paiement">Mode de paiement <span>*</span></label>
+          <select id="paiement" name="paiement" [(ngModel)]="commande.modePaiement" required>
+            <option value="livraison">Paiement à la livraison</option>
+            <option value="en_ligne">Paiement en ligne (simulation)</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <a routerLink="/" class="btn btn-light">Continuer mes achats</a>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting">
+            Commander ({{ panier.total | number:'1.0-2' }} DT)
+          </button>
+        </div>
+      </form>
+    </div>
+  </ng-container>
+</main>

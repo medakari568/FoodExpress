@@ -1,0 +1,66 @@
+<section class="hero-gaspi">
+  <div class="page" style="margin-top: 0; margin-bottom: 0">
+    <span class="tag">⏬ MODULE 9 · ENCHÈRE INVERSÉE ANTI-GASPILLAGE</span>
+    <h1>Le prix baisse toutes les minutes.<br><span>Jusqu'où oserez-vous attendre ?</span></h1>
+    <p>
+      En fin de service, les restaurants mettent leurs invendus aux enchères inversées :
+      le prix descend automatiquement jusqu'à un prix plancher. Le premier qui achète l'emporte…
+      mais attendre trop longtemps, c'est risquer de tout perdre.
+    </p>
+  </div>
+</section>
+
+<main class="page">
+
+  <!-- Adresse de livraison (clients) -->
+  <div class="filters" *ngIf="auth.role === 'client'">
+    <strong>📍 Livrer à :</strong>
+    <input type="text" [(ngModel)]="adresse" placeholder="Votre adresse de livraison (obligatoire pour acheter)">
+  </div>
+  <div class="alert alert-success" *ngIf="!auth.isLoggedIn()">
+    <a routerLink="/login">Connectez-vous</a> en tant que client pour participer aux enchères.
+  </div>
+
+  <div class="loading" *ngIf="loading">Chargement des enchères...</div>
+
+  <div class="empty-state" *ngIf="!loading && encheres.length === 0">
+    <h3>Aucune enchère en cours</h3>
+    <p>Revenez en fin de service : les restaurants y mettent leurs invendus.</p>
+  </div>
+
+  <div class="grid">
+    <article class="item-card enchere" *ngFor="let e of encheres">
+      <div class="image">
+        <img [src]="e.plat?.image" [alt]="e.plat?.nom">
+        <span class="remise" *ngIf="reduction(e) > 0">−{{ reduction(e) }} %</span>
+        <span class="stock">{{ e.quantite }} portion(s)</span>
+      </div>
+
+      <div class="item-body">
+        <span class="badge badge-orange">{{ e.restaurant?.nom }}</span>
+        <h3 style="margin-top: 8px">{{ e.plat?.nom }}</h3>
+
+        <div class="prix-live">
+          <span class="price">{{ prix(e) | number:'1.0-2' }} DT</span>
+          <s>{{ e.prixDepart }} DT</s>
+        </div>
+
+        <!-- Progression vers le prix plancher -->
+        <div class="barre"><div [style.width.%]="avancement(e)"></div></div>
+        <p class="info" *ngIf="secondes(e) > 0">
+          ⏱ −{{ e.baisse }} DT dans <strong>{{ secondes(e) }} s</strong> · plancher {{ e.prixPlancher }} DT
+        </p>
+        <p class="info plancher" *ngIf="secondes(e) === 0">🔒 Prix plancher atteint</p>
+
+        <button
+          *ngIf="auth.role === 'client' || !auth.isLoggedIn()"
+          type="button"
+          class="btn btn-primary full"
+          [disabled]="achatEnCours === e._id"
+          (click)="acheter(e)">
+          ⚡ Je le prends à {{ prix(e) | number:'1.0-2' }} DT
+        </button>
+      </div>
+    </article>
+  </div>
+</main>

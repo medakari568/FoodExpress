@@ -1,0 +1,72 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 5 · GESTION DES COMMANDES</span>
+      <h1>Commandes reçues</h1>
+    </div>
+    <button type="button" class="btn btn-light" (click)="chargerCommandes()">↻ Actualiser</button>
+  </div>
+
+  <div class="filters">
+    <label>Statut :</label>
+    <select [(ngModel)]="filtreStatut">
+      <option value="">Tous</option>
+      <option *ngFor="let s of statuts | keyvalue" [value]="s.key">{{ s.value }}</option>
+    </select>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Client</th><th>Restaurant</th><th>Total</th><th>Statut</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let c of commandesFiltrees">
+          <tr>
+            <td>{{ c.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ c.client?.prenom }} {{ c.client?.nom }}<br><small>{{ c.client?.telephone }}</small></td>
+            <td>
+              {{ c.restaurant?.nom }}
+              <br *ngIf="c.source && c.source !== 'menu'">
+              <span class="badge" *ngIf="c.source && c.source !== 'menu'"
+                    [ngClass]="c.source === 'enchere' ? 'badge-green' : 'badge-blue'">{{ sources[c.source] }}</span>
+            </td>
+            <td><strong>{{ c.total | number:'1.0-2' }} DT</strong></td>
+            <td><span class="badge statut-{{ c.statut }}">{{ statuts[c.statut] }}</span></td>
+            <td>
+              <div class="actions">
+                <button type="button" class="btn btn-light btn-sm"
+                        (click)="commandeOuverte = commandeOuverte === c._id ? '' : c._id!">
+                  Détails
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  *ngFor="let s of transitions[c.statut]"
+                  [ngClass]="s === 'annulee' ? 'btn-danger' : 'btn-primary'"
+                  (click)="changerStatut(c, s)">
+                  {{ libelleAction(s) }}
+                </button>
+                <button *ngIf="auth.role === 'admin'" type="button" class="btn btn-danger btn-sm" (click)="supprimer(c)">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Détails de la commande -->
+          <tr *ngIf="commandeOuverte === c._id">
+            <td colspan="6" style="background: #fbfaf7">
+              <strong>Articles :</strong>
+              <ul>
+                <li *ngFor="let a of c.articles">{{ a.quantite }} × {{ a.nom }} — {{ a.prixUnitaire * a.quantite }} DT</li>
+              </ul>
+              <p>Sous-total : {{ c.sousTotal }} DT · Livraison : {{ c.fraisLivraison }} DT · <strong>Total : {{ c.total }} DT</strong></p>
+              <p>📍 {{ c.adresseLivraison }} · 💳 {{ c.modePaiement === 'livraison' ? 'Paiement à la livraison' : 'Paiement en ligne' }}</p>
+              <p *ngIf="c.remarque">📝 {{ c.remarque }}</p>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="commandesFiltrees.length === 0">Aucune commande.</div>
+  </div>
+</main>

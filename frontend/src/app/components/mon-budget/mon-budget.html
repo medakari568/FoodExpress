@@ -1,0 +1,103 @@
+<section class="hero-budget">
+  <div class="page" style="margin-top: 0; margin-bottom: 0">
+    <span class="tag">💰 MON BUDGET</span>
+    <h1>Dites-nous combien vous avez,<br><span>on compose votre repas.</span></h1>
+    <p>Indiquez votre budget : FoodExpress cherche dans tous les restaurants ouverts les repas complets
+      (plat, boisson, dessert…) qui rentrent dedans, <strong>livraison comprise</strong>.</p>
+
+    <!-- Formulaire de recherche -->
+    <form class="recherche" (ngSubmit)="chercher()">
+      <label>
+        Budget
+        <span class="champ">
+          <input type="number" name="budget" [(ngModel)]="budget" min="1" step="1" required>
+          <b>DT</b>
+        </span>
+      </label>
+      <label>
+        Personnes
+        <input type="number" name="personnes" [(ngModel)]="personnes" min="1" max="20" required>
+      </label>
+      <label>
+        Cuisine
+        <select name="typeCuisine" [(ngModel)]="typeCuisine">
+          <option value="">Toutes</option>
+          <option *ngFor="let t of typesCuisine" [value]="t">{{ t }}</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary">Trouver mon repas</button>
+    </form>
+
+    <div class="rapides">
+      Budgets rapides :
+      <button type="button" *ngFor="let b of budgetsRapides" (click)="choisirBudget(b)" [class.actif]="budget === b">{{ b }} DT</button>
+    </div>
+  </div>
+</section>
+
+<main class="page">
+  <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+  <div class="loading" *ngIf="loading">Recherche des meilleures combinaisons...</div>
+
+  <!-- Aucun résultat -->
+  <div class="empty-state" *ngIf="recherche && !loading && propositions.length === 0 && !erreur">
+    <h3>Aucun repas ne rentre dans {{ budget }} DT{{ personnes > 1 ? ' pour ' + personnes + ' personnes' : '' }}</h3>
+    <p *ngIf="budgetMinimum">Le repas le moins cher (livraison comprise) coûte <strong>{{ budgetMinimum }} DT</strong>.</p>
+    <button *ngIf="budgetMinimum" type="button" class="btn btn-primary" (click)="choisirBudget(budgetMinimum!)">
+      Chercher avec {{ budgetMinimum }} DT
+    </button>
+    <p *ngIf="!budgetMinimum">Aucun restaurant n'est ouvert pour le moment.</p>
+  </div>
+
+  <!-- Propositions -->
+  <ng-container *ngIf="!loading && propositions.length > 0">
+    <h2>{{ propositions.length }} repas pour {{ budget }} DT{{ personnes > 1 ? ' (' + personnes + ' personnes)' : '' }}</h2>
+
+    <div class="grid">
+      <article class="card combo" *ngFor="let c of propositions; let i = index" [class.meilleur]="i === 0">
+        <span class="ruban" *ngIf="i === 0">⭐ Meilleure proposition</span>
+
+        <div class="combo-tete">
+          <img [src]="c.restaurant.image" [alt]="c.restaurant.nom">
+          <div>
+            <strong>{{ c.restaurant.nom }}</strong>
+            <small>{{ c.restaurant.typeCuisine }}</small>
+          </div>
+        </div>
+
+        <ul class="plats">
+          <li *ngFor="let a of c.articles">
+            <img [src]="a.image" [alt]="a.nom">
+            <span>{{ icones[a.role] }} {{ a.quantite > 1 ? a.quantite + ' × ' : '' }}{{ a.nom }}</span>
+            <b>{{ a.prix * a.quantite | number:'1.0-2' }} DT</b>
+          </li>
+          <li class="livraison">
+            <span>🛵 Livraison</span>
+            <b>{{ c.fraisLivraison | number:'1.0-2' }} DT</b>
+          </li>
+        </ul>
+
+        <div class="jauge"><div [style.width.%]="pourcentage(c)"></div></div>
+        <div class="totaux">
+          <span class="price">{{ c.total | number:'1.0-2' }} DT</span>
+          <span class="reste" *ngIf="c.reste > 0">il vous reste {{ c.reste | number:'1.0-2' }} DT</span>
+          <span class="reste pile" *ngIf="c.reste === 0">pile dans le budget 🎯</span>
+        </div>
+
+        <button *ngIf="auth.role === 'client' || !auth.isLoggedIn()"
+                type="button" class="btn btn-primary full"
+                [disabled]="ajoutEnCours === i"
+                (click)="ajouterAuPanier(c, i)">
+          {{ ajoutEnCours === i ? 'Ajout en cours...' : '🛒 Commander ce repas' }}
+        </button>
+        <a *ngIf="auth.role === 'restaurateur' || auth.role === 'admin'"
+           [routerLink]="['/restaurant', c.restaurant._id]" class="btn btn-light full">Voir le menu</a>
+      </article>
+    </div>
+  </ng-container>
+
+  <div class="empty-state" *ngIf="!recherche && !loading">
+    <h3>💡 Choisissez un budget pour commencer</h3>
+    <p>Par exemple : 20 DT pour une personne, ou 60 DT pour un repas à deux.</p>
+  </div>
+</main>

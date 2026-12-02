@@ -1,0 +1,34 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 7 · ESPACE ADMINISTRATEUR</span>
+      <h1>Statistiques générales</h1>
+      <p>Supervision de toute la plateforme FoodExpress.</p>
+    </div>
+  </div>
+
+  <ng-container *ngIf="stats">
+    <div class="stats-grid">
+      <div class="stat-card"><small>Clients</small><strong>{{ stats.nombreClients }}</strong></div>
+      <div class="stat-card"><small>Restaurateurs</small><strong>{{ stats.nombreRestaurateurs }}</strong></div>
+      <div class="stat-card"><small>Restaurants</small><strong>{{ stats.nombreRestaurants }}</strong></div>
+      <div class="stat-card"><small>Commandes</small><strong>{{ stats.totalCommandes }}</strong></div>
+      <div class="stat-card"><small>Chiffre d'affaires global</small><strong>{{ stats.chiffreAffaires | number:'1.0-2' }} DT</strong></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0">Plats les plus commandés</h2>
+      <p *ngIf="stats.platsPopulaires.length === 0">Aucune commande pour le moment.</p>
+      <ol>
+        <li *ngFor="let p of stats.platsPopulaires">{{ p.nom }} — <strong>{{ p.quantite }}</strong> vendu(s)</li>
+      </ol>
+    </div>
+  </ng-container>
+
+  <div class="actions" style="margin-top: 25px">
+    <a routerLink="/admin/utilisateurs" class="btn btn-light">Gérer les utilisateurs</a>
+    <a routerLink="/gestion/restaurants" class="btn btn-light">Gérer les restaurants</a>
+    <a routerLink="/gestion/categories" class="btn btn-light">Gérer les catégories</a>
+    <a routerLink="/gestion/commandes" class="btn btn-light">Toutes les commandes</a>
+  </div>
+</main>

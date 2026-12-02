@@ -1,0 +1,108 @@
+<main class="page">
+  <a routerLink="/appels-offres" class="btn btn-light btn-sm">← Retour aux demandes</a>
+
+  <!-- La demande du client -->
+  <div class="card" style="margin: 20px 0" *ngIf="demande">
+    <span class="subtitle">APPEL D'OFFRES</span>
+    <div class="page-header" style="margin-bottom: 10px">
+      <h1>{{ demande.titre }}</h1>
+      <span class="badge"
+            [ngClass]="demande.statut === 'ouverte' ? 'badge-green' : demande.statut === 'acceptee' ? 'badge-blue' : 'badge-red'">
+        {{ demande.statut === 'ouverte' ? 'Ouverte aux offres' : demande.statut === 'acceptee' ? 'Offre acceptée' : 'Annulée' }}
+      </span>
+    </div>
+    <p>{{ demande.description }}</p>
+    <p>
+      👥 {{ demande.nbPersonnes }} personnes ·
+      💰 Budget max : <strong>{{ demande.budget }} DT</strong> ·
+      📅 {{ demande.dateSouhaitee | date:'EEEE dd/MM/yyyy à HH:mm' }} ·
+      📍 {{ demande.adresseLivraison }}
+    </p>
+  </div>
+
+  <div class="alert" *ngIf="erreur && !demande">{{ erreur }}</div>
+
+  <!-- Offres reçues -->
+  <h2>{{ auth.role === 'restaurateur' ? 'Mon offre' : 'Offres reçues' }} ({{ offres.length }})</h2>
+
+  <div class="empty-state" *ngIf="offres.length === 0">
+    <span *ngIf="auth.role === 'client'">Pas encore d'offre : les restaurants vont bientôt vous répondre.</span>
+    <span *ngIf="auth.role !== 'client'">Aucune offre pour le moment.</span>
+  </div>
+
+  <div class="grid" style="margin-bottom: 30px">
+    <article class="card" *ngFor="let o of offres"
+             [style.border-color]="o.statut === 'acceptee' ? '#16a34a' : ''">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h3 style="margin: 0">{{ o.restaurant?.nom }}</h3>
+        <span class="badge badge-green" *ngIf="o.prix === meilleurPrix && offres.length > 1 && o.statut === 'en_attente'">Meilleur prix</span>
+        <span class="badge" *ngIf="o.statut !== 'en_attente'"
+              [ngClass]="o.statut === 'acceptee' ? 'badge-green' : 'badge-red'">
+          {{ o.statut === 'acceptee' ? 'Acceptée' : 'Refusée' }}
+        </span>
+      </div>
+      <p style="color: #85818f; font-size: 12px">{{ o.restaurant?.typeCuisine }} · livraison {{ o.restaurant?.fraisLivraison }} DT</p>
+      <p>💬 {{ o.message }}</p>
+      <p>⏱ Délai : {{ o.delai }}</p>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span class="price">{{ o.prix }} DT</span>
+        <span *ngIf="demande && o.prix <= demande.budget" class="badge badge-green">Dans le budget</span>
+        <span *ngIf="demande && o.prix > demande.budget" class="badge badge-orange">Au-dessus du budget</span>
+      </div>
+
+      <div class="actions" style="margin-top: 14px">
+        <button *ngIf="auth.role === 'client' && demande?.statut === 'ouverte'"
+                type="button" class="btn btn-primary" (click)="accepter(o)">✔ Accepter cette offre</button>
+        <ng-container *ngIf="auth.role !== 'client' && o.statut === 'en_attente'">
+          <button type="button" class="btn btn-light btn-sm" (click)="modifierOffre(o)">✎ Modifier</button>
+          <button type="button" class="btn btn-danger btn-sm" (click)="retirerOffre(o)">Retirer</button>
+        </ng-container>
+      </div>
+    </article>
+  </div>
+
+  <!-- Formulaire d'offre (restaurateur) -->
+  <div class="card form-card" *ngIf="auth.role !== 'client' && demande?.statut === 'ouverte' && mesRestaurants.length > 0">
+    <h2 style="margin-top: 0">{{ offreId ? 'Modifier mon offre' : 'Faire une offre' }}</h2>
+
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #f="ngForm" (ngSubmit)="envoyerOffre(f.valid ?? false)" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="restaurant">Restaurant <span>*</span></label>
+          <select id="restaurant" name="restaurant" [(ngModel)]="offre.restaurant" #resto="ngModel" required [disabled]="!!offreId"
+                  [class.input-error]="resto.invalid && submitted">
+            <option value="" disabled>Choisir...</option>
+            <option *ngFor="let r of mesRestaurants" [value]="r._id">{{ r.nom }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="prix">Prix proposé (DT) <span>*</span></label>
+          <input type="number" id="prix" name="prix" [(ngModel)]="offre.prix" #prix="ngModel" required min="1"
+                 [class.input-error]="prix.invalid && (prix.touched || submitted)">
+          <small class="error-message" *ngIf="prix.invalid && (prix.touched || submitted)">Prix obligatoire (au moins 1 DT).</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="delai">Délai de livraison <span>*</span></label>
+        <input id="delai" name="delai" [(ngModel)]="offre.delai" #delai="ngModel" required placeholder="Ex : 45 minutes"
+               [class.input-error]="delai.invalid && (delai.touched || submitted)">
+      </div>
+
+      <div class="form-group">
+        <label for="message">Votre proposition <span>*</span></label>
+        <textarea id="message" name="message" rows="3" [(ngModel)]="offre.message" #msg="ngModel" required minlength="5"
+                  placeholder="Ex : 4 pizzas XL + 8 boissons + dessert offert"
+                  [class.input-error]="msg.invalid && (msg.touched || submitted)"></textarea>
+        <small class="error-message" *ngIf="msg.invalid && (msg.touched || submitted)">Décrivez votre proposition.</small>
+      </div>
+
+      <div class="form-actions">
+        <button *ngIf="offreId" type="button" class="btn btn-light" (click)="offreId = null">Annuler</button>
+        <button type="submit" class="btn btn-primary">{{ offreId ? 'Enregistrer' : "Envoyer l'offre" }}</button>
+      </div>
+    </form>
+  </div>
+</main>

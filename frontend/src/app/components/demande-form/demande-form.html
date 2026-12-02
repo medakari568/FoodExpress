@@ -1,0 +1,65 @@
+<main class="page">
+  <a routerLink="/appels-offres" class="btn btn-light btn-sm">← Retour aux demandes</a>
+
+  <div class="card form-card" style="margin-top: 20px">
+    <span class="subtitle">{{ id ? 'MODIFICATION' : "NOUVEL APPEL D'OFFRES" }}</span>
+    <h1>{{ id ? 'Modifier ma demande' : 'Décrivez le repas que vous voulez' }}</h1>
+    <p style="color: #85818f">Les restaurants verront votre demande et vous enverront leur meilleure offre.</p>
+
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #f="ngForm" (ngSubmit)="enregistrer(f.valid ?? false)" novalidate>
+      <div class="form-group">
+        <label for="titre">Titre <span>*</span></label>
+        <input id="titre" name="titre" [(ngModel)]="demande.titre" #titre="ngModel" required minlength="3"
+               placeholder="Ex : Repas d'anniversaire, déjeuner d'équipe..."
+               [class.input-error]="titre.invalid && (titre.touched || submitted)">
+        <small class="error-message" *ngIf="titre.invalid && (titre.touched || submitted)">Le titre est obligatoire (3 caractères minimum).</small>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Ce que vous voulez <span>*</span></label>
+        <textarea id="description" name="description" rows="4" [(ngModel)]="demande.description" #desc="ngModel" required minlength="10"
+                  placeholder="Type de cuisine, plats souhaités, régimes (végétarien, sans gluten), allergies..."
+                  [class.input-error]="desc.invalid && (desc.touched || submitted)"></textarea>
+        <small class="error-message" *ngIf="desc.invalid && (desc.touched || submitted)">Décrivez votre demande (10 caractères minimum).</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nb">Nombre de personnes <span>*</span></label>
+          <input type="number" id="nb" name="nbPersonnes" [(ngModel)]="demande.nbPersonnes" #nb="ngModel" required min="1"
+                 [class.input-error]="nb.invalid && (nb.touched || submitted)">
+          <small class="error-message" *ngIf="nb.invalid && (nb.touched || submitted)">Au moins 1 personne.</small>
+        </div>
+        <div class="form-group">
+          <label for="budget">Budget maximum (DT) <span>*</span></label>
+          <input type="number" id="budget" name="budget" [(ngModel)]="demande.budget" #budget="ngModel" required min="1"
+                 [class.input-error]="budget.invalid && (budget.touched || submitted)">
+          <small class="error-message" *ngIf="budget.invalid && (budget.touched || submitted)">Budget obligatoire.</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="date">Date et heure de livraison <span>*</span></label>
+          <input type="datetime-local" id="date" name="dateSouhaitee" [(ngModel)]="demande.dateSouhaitee" #date="ngModel"
+                 required [min]="maintenant"
+                 [class.input-error]="date.invalid && (date.touched || submitted)">
+          <small class="error-message" *ngIf="date.invalid && (date.touched || submitted)">Choisissez une date future.</small>
+        </div>
+        <div class="form-group">
+          <label for="adresse">Adresse de livraison <span>*</span></label>
+          <input id="adresse" name="adresse" [(ngModel)]="demande.adresseLivraison" #adr="ngModel" required
+                 [class.input-error]="adr.invalid && (adr.touched || submitted)">
+          <small class="error-message" *ngIf="adr.invalid && (adr.touched || submitted)">L'adresse est obligatoire.</small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/appels-offres" class="btn btn-light">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ id ? 'Enregistrer' : 'Publier ma demande' }}</button>
+      </div>
+    </form>
+  </div>
+</main>

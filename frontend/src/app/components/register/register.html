@@ -1,0 +1,64 @@
+<main class="page">
+  <div class="card form-card" style="margin: 30px auto">
+
+    <span class="subtitle">NOUVEAU CLIENT</span>
+    <h1>Créer un compte</h1>
+
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #f="ngForm" (ngSubmit)="inscription(f.valid ?? false)" novalidate>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nom">Nom <span>*</span></label>
+          <input id="nom" name="nom" [(ngModel)]="compte.nom" #nom="ngModel" required
+                 [class.input-error]="nom.invalid && (nom.touched || submitted)">
+          <small class="error-message" *ngIf="nom.invalid && (nom.touched || submitted)">Le nom est obligatoire.</small>
+        </div>
+        <div class="form-group">
+          <label for="prenom">Prénom <span>*</span></label>
+          <input id="prenom" name="prenom" [(ngModel)]="compte.prenom" #prenom="ngModel" required
+                 [class.input-error]="prenom.invalid && (prenom.touched || submitted)">
+          <small class="error-message" *ngIf="prenom.invalid && (prenom.touched || submitted)">Le prénom est obligatoire.</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Email <span>*</span></label>
+          <input type="email" id="email" name="email" [(ngModel)]="compte.email" #email="ngModel" required email
+                 [class.input-error]="email.invalid && (email.touched || submitted)">
+          <small class="error-message" *ngIf="email.invalid && (email.touched || submitted)">Email invalide.</small>
+        </div>
+        <div class="form-group">
+          <label for="telephone">Téléphone <span>*</span></label>
+          <input id="telephone" name="telephone" [(ngModel)]="compte.telephone" #tel="ngModel" required pattern="[0-9 +]{8,15}"
+                 [class.input-error]="tel.invalid && (tel.touched || submitted)">
+          <small class="error-message" *ngIf="tel.invalid && (tel.touched || submitted)">Numéro invalide (8 chiffres minimum).</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">Mot de passe <span>*</span></label>
+          <input type="password" id="password" name="password" [(ngModel)]="compte.password" #pwd="ngModel" required minlength="6"
+                 [class.input-error]="pwd.invalid && (pwd.touched || submitted)">
+          <small class="error-message" *ngIf="pwd.invalid && (pwd.touched || submitted)">6 caractères minimum.</small>
+        </div>
+        <div class="form-group">
+          <label for="confirmation">Confirmation <span>*</span></label>
+          <input type="password" id="confirmation" name="confirmation" [(ngModel)]="compte.confirmation" #conf="ngModel" required
+                 [class.input-error]="(conf.touched || submitted) && compte.confirmation !== compte.password">
+          <small class="error-message" *ngIf="(conf.touched || submitted) && compte.confirmation !== compte.password">
+            Les mots de passe ne correspondent pas.
+          </small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/login" class="btn btn-light">J'ai déjà un compte</a>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting">Créer mon compte</button>
+      </div>
+    </form>
+  </div>
+</main>

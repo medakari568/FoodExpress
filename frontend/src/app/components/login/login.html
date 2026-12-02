@@ -1,0 +1,40 @@
+<main class="page">
+  <div class="card form-card" style="max-width: 450px; margin: 30px auto">
+
+    <span class="subtitle">ESPACE PERSONNEL</span>
+    <h1>Connexion</h1>
+
+    <div class="alert" *ngIf="sessionExpiree && !erreur">Votre session a expiré : reconnectez-vous.</div>
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #loginForm="ngForm" (ngSubmit)="connexion(loginForm.valid ?? false)" novalidate>
+
+      <div class="form-group">
+        <label for="email">Email <span>*</span></label>
+        <input type="email" id="email" name="email" [(ngModel)]="email" #emailCtrl="ngModel"
+               required email placeholder="ali@foodexpress.tn"
+               [class.input-error]="emailCtrl.invalid && (emailCtrl.touched || submitted)">
+        <small class="error-message" *ngIf="emailCtrl.invalid && (emailCtrl.touched || submitted)">
+          Veuillez saisir un email valide.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe <span>*</span></label>
+        <input type="password" id="password" name="password" [(ngModel)]="password" #pwd="ngModel" required
+               [class.input-error]="pwd.invalid && (pwd.touched || submitted)">
+        <small class="error-message" *ngIf="pwd.invalid && (pwd.touched || submitted)">
+          Le mot de passe est obligatoire.
+        </small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%" [disabled]="submitting">
+        {{ submitting ? 'Connexion...' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <p style="text-align: center; margin-top: 20px">
+      Pas encore de compte ? <a routerLink="/register">Créer un compte</a>
+    </p>
+  </div>
+</main>

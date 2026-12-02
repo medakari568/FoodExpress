@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="FoodExpress">
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fb923c"/>
+      <stop offset="1" stop-color="#c2410c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fond arrondi -->
+  <rect width="48" height="48" rx="13" fill="url(#fond)"/>
+
+  <g transform="translate(4 0)">
+  <!-- Lignes de vitesse : la livraison rapide -->
+  <g stroke="#fff" stroke-linecap="round" stroke-width="2.4">
+    <line x1="7" y1="25" x2="14" y2="25" opacity="0.55"/>
+    <line x1="9.5" y1="31" x2="15" y2="31" opacity="0.8"/>
+    <line x1="5.5" y1="37" x2="13" y2="37" opacity="0.4"/>
+  </g>
+
+  <!-- Lettre F dessinée comme une fourchette -->
+  <g fill="#fff">
+    <!-- dents de la fourchette -->
+    <rect x="19.5" y="8.5" width="3" height="9" rx="1.5"/>
+    <rect x="25.5" y="8.5" width="3" height="9" rx="1.5"/>
+    <rect x="31.5" y="8.5" width="3" height="9" rx="1.5"/>
+    <!-- barre haute du F (tête de la fourchette) -->
+    <rect x="19.5" y="15" width="15" height="5" rx="2.5"/>
+    <!-- barre du milieu du F -->
+    <rect x="19.5" y="25" width="11.5" height="4.5" rx="2.25"/>
+    <!-- manche -->
+    <rect x="19.5" y="15" width="5" height="25" rx="2.5"/>
+  </g>
+  </g>
+</svg>

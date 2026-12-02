@@ -1,0 +1,43 @@
+<main class="page">
+  <div class="page-header">
+    <div>
+      <span class="subtitle">MODULE 9 · ANTI-GASPILLAGE</span>
+      <h1>Mes enchères inversées</h1>
+      <p>Mettez vos invendus en vente : le prix baisse tout seul jusqu'au prix plancher.</p>
+    </div>
+    <div class="actions">
+      <a routerLink="/anti-gaspi" class="btn btn-light">Voir la page client</a>
+      <a routerLink="/gestion/encheres/ajouter" class="btn btn-primary">+ Nouvelle enchère</a>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Plat</th><th>Restaurant</th><th>Prix</th><th>Baisse</th><th>Portions</th><th>Statut</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of encheres">
+          <td><strong>{{ e.plat?.nom }}</strong></td>
+          <td>{{ e.restaurant?.nom }}</td>
+          <td>
+            <strong>{{ e.prixActuel }} DT</strong> actuellement<br>
+            <small>de {{ e.prixDepart }} DT à {{ e.prixPlancher }} DT</small>
+          </td>
+          <td>−{{ e.baisse }} DT / {{ e.intervalleMinutes }} min</td>
+          <td>{{ e.quantite }}</td>
+          <td><span class="badge" [ngClass]="e.statut === 'active' ? 'badge-green' : 'badge'">{{ e.statut === 'active' ? 'En cours' : 'Terminée' }}</span></td>
+          <td>
+            <div class="actions">
+              <a [routerLink]="['/gestion/encheres/modifier', e._id]" class="btn btn-light btn-sm">✎ Modifier</a>
+              <button type="button" class="btn btn-light btn-sm" (click)="relancer(e)">↻ Relancer</button>
+              <button *ngIf="e.statut === 'active'" type="button" class="btn btn-light btn-sm" (click)="arreter(e)">Arrêter</button>
+              <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(e)">Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="encheres.length === 0">Aucune enchère. Mettez un invendu en vente !</div>
+  </div>
+</main>

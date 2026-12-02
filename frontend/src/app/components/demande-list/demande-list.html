@@ -1,0 +1,61 @@
+<main class="page">
+
+  <!-- Bandeau explicatif -->
+  <section class="concept">
+    <div>
+      <span class="subtitle">MODULE 8 · APPEL D'OFFRES INVERSÉ</span>
+      <h1 *ngIf="auth.role === 'client'">Vous décrivez, les restaurants vous font une offre.</h1>
+      <h1 *ngIf="auth.role !== 'client'">Les demandes des clients</h1>
+      <p *ngIf="auth.role === 'client'">
+        Repas de groupe, régime particulier, budget serré ? Publiez votre demande :
+        les restaurants vous répondent avec leur meilleur prix, vous choisissez l'offre qui vous convient.
+      </p>
+      <p *ngIf="auth.role === 'restaurateur'">
+        Répondez aux demandes des clients avec une offre sur mesure : c'est un moyen de gagner de nouveaux clients.
+      </p>
+    </div>
+    <a *ngIf="auth.role === 'client'" routerLink="/appels-offres/nouveau" class="btn btn-primary">+ Publier une demande</a>
+  </section>
+
+  <div class="loading" *ngIf="loading">Chargement...</div>
+
+  <div class="empty-state" *ngIf="!loading && demandes.length === 0">
+    <h3>Aucune demande pour le moment</h3>
+    <p *ngIf="auth.role === 'client'">Publiez votre première demande, les restaurants vous répondront.</p>
+  </div>
+
+  <div class="grid">
+    <article class="card demande" *ngFor="let d of demandes">
+      <div class="demande-top">
+        <span class="badge"
+              [ngClass]="d.statut === 'ouverte' ? 'badge-green' : d.statut === 'acceptee' ? 'badge-blue' : 'badge-red'">
+          {{ d.statut === 'ouverte' ? 'Ouverte' : d.statut === 'acceptee' ? 'Offre acceptée' : 'Annulée' }}
+        </span>
+        <span class="badge badge-orange">{{ d.nbOffres }} offre(s)</span>
+      </div>
+
+      <h3>{{ d.titre }}</h3>
+      <p class="desc">{{ d.description }}</p>
+
+      <ul class="infos">
+        <li>👥 {{ d.nbPersonnes }} personnes</li>
+        <li>💰 Budget : <strong>{{ d.budget }} DT</strong></li>
+        <li>📅 {{ d.dateSouhaitee | date:'EEEE dd/MM à HH:mm' }}</li>
+        <li>📍 {{ d.adresseLivraison }}</li>
+        <li *ngIf="auth.role !== 'client'">🙋 {{ d.client?.prenom }} {{ d.client?.nom }}</li>
+      </ul>
+
+      <div class="actions">
+        <a [routerLink]="['/appels-offres', d._id]" class="btn btn-primary btn-sm">
+          {{ auth.role === 'client' ? 'Voir les offres' : (auth.role === 'restaurateur' ? 'Faire une offre' : 'Détails') }}
+        </a>
+        <ng-container *ngIf="auth.role === 'client' && d.statut === 'ouverte'">
+          <a [routerLink]="['/appels-offres/modifier', d._id]" class="btn btn-light btn-sm">✎ Modifier</a>
+          <button type="button" class="btn btn-danger btn-sm" (click)="annuler(d)">Annuler</button>
+        </ng-container>
+        <button *ngIf="auth.role === 'admin' || (auth.role === 'client' && d.statut === 'annulee')"
+                type="button" class="btn btn-danger btn-sm" (click)="supprimer(d)">Supprimer</button>
+      </div>
+    </article>
+  </div>
+</main>

@@ -1,0 +1,92 @@
+<main class="page">
+  <a routerLink="/gestion/restaurants" class="btn btn-light btn-sm">← Retour aux restaurants</a>
+
+  <div class="card form-card" style="margin-top: 20px">
+    <span class="subtitle">{{ id ? 'MODIFICATION' : 'NOUVEAU RESTAURANT' }}</span>
+    <h1>{{ id ? 'Modifier le restaurant' : 'Ajouter un restaurant' }}</h1>
+
+    <div class="alert" *ngIf="erreur">{{ erreur }}</div>
+
+    <form #f="ngForm" (ngSubmit)="enregistrer(f.valid ?? false)" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nom">Nom <span>*</span></label>
+          <input id="nom" name="nom" [(ngModel)]="restaurant.nom" #nom="ngModel" required minlength="2"
+                 [class.input-error]="nom.invalid && (nom.touched || submitted)">
+          <small class="error-message" *ngIf="nom.invalid && (nom.touched || submitted)">Le nom est obligatoire (2 caractères minimum).</small>
+        </div>
+        <div class="form-group">
+          <label for="type">Type de cuisine <span>*</span></label>
+          <select id="type" name="typeCuisine" [(ngModel)]="restaurant.typeCuisine" #type="ngModel" required
+                  [class.input-error]="type.invalid && (type.touched || submitted)">
+            <option value="" disabled>Choisir...</option>
+            <option *ngFor="let t of typesCuisine" [value]="t">{{ t }}</option>
+          </select>
+          <small class="error-message" *ngIf="type.invalid && (type.touched || submitted)">Choisissez un type de cuisine.</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description <span>*</span></label>
+        <textarea id="description" name="description" rows="3" [(ngModel)]="restaurant.description" #desc="ngModel" required
+                  [class.input-error]="desc.invalid && (desc.touched || submitted)"></textarea>
+        <small class="error-message" *ngIf="desc.invalid && (desc.touched || submitted)">La description est obligatoire.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="adresse">Adresse <span>*</span></label>
+        <input id="adresse" name="adresse" [(ngModel)]="restaurant.adresse" #adr="ngModel" required
+               [class.input-error]="adr.invalid && (adr.touched || submitted)">
+        <small class="error-message" *ngIf="adr.invalid && (adr.touched || submitted)">L'adresse est obligatoire.</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="horaires">Horaires <span>*</span></label>
+          <input id="horaires" name="horaires" [(ngModel)]="restaurant.horaires" #hor="ngModel" required placeholder="10:00 - 23:00"
+                 [class.input-error]="hor.invalid && (hor.touched || submitted)">
+        </div>
+        <div class="form-group">
+          <label for="frais">Frais de livraison (DT) <span>*</span></label>
+          <input type="number" id="frais" name="fraisLivraison" [(ngModel)]="restaurant.fraisLivraison" #frais="ngModel" required min="0"
+                 [class.input-error]="frais.invalid && (frais.touched || submitted)">
+          <small class="error-message" *ngIf="frais.invalid && (frais.touched || submitted)">Montant positif obligatoire.</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="image">URL de l'image</label>
+        <input type="url" id="image" name="image" [(ngModel)]="restaurant.image" placeholder="https://exemple.com/logo.jpg">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" *ngIf="auth.role === 'admin'">
+          <label for="owner">Restaurateur propriétaire <span>*</span></label>
+          <select id="owner" name="owner" [(ngModel)]="restaurant.owner" #owner="ngModel" required
+                  [class.input-error]="owner.invalid && (owner.touched || submitted)">
+            <option value="" disabled>Choisir...</option>
+            <option *ngFor="let u of restaurateurs" [value]="u._id">{{ u.prenom }} {{ u.nom }}</option>
+          </select>
+        </div>
+        <div class="form-group" *ngIf="auth.role === 'admin'">
+          <label for="statut">Statut</label>
+          <select id="statut" name="statut" [(ngModel)]="restaurant.statut">
+            <option value="valide">Validé</option>
+            <option value="suspendu">Suspendu</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox">
+          <input type="checkbox" name="isOpen" [(ngModel)]="restaurant.isOpen"> Restaurant ouvert
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/gestion/restaurants" class="btn btn-light">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ id ? 'Enregistrer les modifications' : 'Ajouter' }}</button>
+      </div>
+    </form>
+  </div>
+</main>
