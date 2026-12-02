@@ -9,6 +9,16 @@ foodexpress/
 └── frontend/   Application Angular (port 4200)
 ```
 
+## Captures d'écran
+
+| Accueil | Menu d'un restaurant |
+|---|---|
+| ![Accueil](screenshots/home.png) | ![Menu d'un restaurant](screenshots/restaurant-menu.png) |
+
+| Enchères anti-gaspi | Mon budget |
+|---|---|
+| ![Enchères anti-gaspi](screenshots/anti-gaspi.png) | ![Mon budget](screenshots/mon-budget.png) |
+
 ---
 
 ## 1. Installation
@@ -18,6 +28,12 @@ Prérequis : **Node.js**, **Angular CLI** (`npm install -g @angular/cli`) et **M
 ```powershell
 cd backend
 npm install
+```
+
+Créez ensuite le fichier de configuration du backend à partir du modèle, puis remplacez `JWT_SECRET` par une longue chaîne aléatoire :
+
+```powershell
+Copy-Item backend\.env.example backend\.env
 ```
 
 ```powershell
